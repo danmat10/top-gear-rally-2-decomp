@@ -1,0 +1,63 @@
+// Tabela de símbolos descobertos (funções e variáveis)
+// Formato: nome = 0x80XXXXXX; // type:func
+
+// === Boot / Jogo ===
+entrypoint             = 0x80000400; // type:func
+boot                   = 0x80003870; // type:func
+
+// === libultra 2.0I (SDK Nintendo 64) ===
+// Scheduler (OSSched)
+osCreateScheduler      = 0x80004000; // type:func
+osScGetCmdQ            = 0x800041EC; // type:func
+osScGetInterruptQ      = 0x800041F4; // type:func
+osScAddClient          = 0x800044BC; // type:func
+
+// Threads / OS / Mensagens / Interrupções
+osRecvMesg             = 0x8001B950; // type:func
+osSendMesg             = 0x8001BA80; // type:func
+osSetThreadPri         = 0x8001C600; // type:func
+osYieldThread          = 0x8001E2D0; // type:func
+osCreateMesgQueue      = 0x8001EF20; // type:func
+__osDisableInt         = 0x80020990; // type:func
+__osRestoreInt         = 0x800209B0; // type:func
+osSetIntMask           = 0x80023570; // type:func
+osCreateThread         = 0x80023720; // type:func
+osInitialize           = 0x800238A0; // type:func
+osStartThread          = 0x80023BB0; // type:func
+__assert               = 0x80023D90; // type:func
+__osGetSR              = 0x80026B60; // type:func
+__osSetFpcCsr          = 0x80026B70; // type:func
+__osSetSR              = 0x80026B80; // type:func
+
+// Cache / TLB / Memória
+osInvalDCache          = 0x8001FC80; // type:func
+bzero                  = 0x800208E0; // type:func
+osInvalICache          = 0x800233D0; // type:func
+osUnmapTLBAll          = 0x80023620; // type:func
+osWritebackDCache      = 0x80023670; // type:func
+osWritebackDCacheAll   = 0x800236F0; // type:func
+__osMapTLBRdb          = 0x80026B90; // type:func
+
+// PI / SI (Cartucho, 64DD e Controles)
+__osSiRawReadIo        = 0x80020850; // type:func
+__osPiRawReadIo        = 0x80025260; // type:func
+osCreatePiManager      = 0x80025300; // type:func
+osCartRomInit          = 0x80025700; // type:func
+osDriveRomInit         = 0x800258E0; // type:func
+
+// AI / DP / SP / VI (Áudio, RDP, RSP e Vídeo)
+__osAiDeviceBusy       = 0x80024590; // type:func
+osAiGetStatus          = 0x800245B0; // type:func
+osDpSetStatus          = 0x800245C0; // type:func
+__osSpSetPc            = 0x80024620; // type:func
+osViSetSpecialFeatures = 0x80024A40; // type:func
+__osSpDeviceBusy       = 0x8002A120; // type:func
+__osSpGetStatus        = 0x8002A140; // type:func
+__osSpSetStatus        = 0x8002A150; // type:func
+
+// Matemática (libultra / gu)
+sqrtf                  = 0x800233C0; // type:func
+
+// Variáveis globais de hardware/OS (low memory N64)
+osTvType               = 0x80000300; // 0=PAL, 1=NTSC, 2=MPAL
+osMemSize              = 0x80000318; // 0x400000 (4MB) ou 0x800000 (8MB Expansion Pak)

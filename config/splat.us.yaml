@@ -1,0 +1,64 @@
+name: Top Gear Rally 2 (USA)
+sha1: fed36b2202b28fc7ff6446ecba541413660d0630
+options:
+  basename: tgr2
+  target_path: baserom.us.z64
+  base_path: ..
+  compiler: KMC
+  platform: n64
+  header_encoding: ASCII
+  find_file_boundaries: False
+  asm_path: asm
+  asset_path: assets
+  src_path: src
+  build_path: build
+  ld_script_path: build/tgr2.ld
+  symbol_addrs_path: config/symbol_addrs.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.txt
+  section_order: [".text", ".data", ".rodata", ".bss"]
+  auto_link_sections: [".data", ".rodata", ".bss"]
+  o_as_suffix: False
+  use_legacy_include_asm: False
+  disasm_unknown: True
+
+segments:
+  # 0x000000..0x000040: Cabeçalho N64 (título, CRC, entry point 0x80000400)
+  - name: header
+    type: header
+    start: 0x0
+
+  # 0x000040..0x001000: IPL3 (bootcode do chip CIC-6102)
+  - name: ipl3
+    type: bin
+    start: 0x40
+
+  - name: entry
+    type: code
+    start: 0x1000
+    vram: 0x80000400
+    subsegments:
+      - [0x1000, asm, entry]
+
+  - name: rsp_ucode
+    type: bin
+    start: 0x1050
+
+  - name: main
+    type: code
+    start: 0x4470
+    vram: 0x80003870
+    bss_size: 0x61520
+    subsegments:
+      - [0x4470, c, boot]          # Módulo de boot e inicialização (0x80003870..0x80004000)
+      - [0x4C00, asm, main_0]      # Código CPU MIPS entre boot e math_demo
+      - [0xB1B0, c, math_utils]    # Utilitários matemáticos e vetores 3D (100% decompilado!)
+      - [0xB5C0, asm, main_1]      # Restante do código CPU MIPS + libultra
+      - [0x30E70, bin, main_data]
+
+  # 0x038900..0xC00000: Restante da ROM (vamos fatiar aos poucos depois do 1º OK!)
+  - name: rest_of_rom
+    type: bin
+    start: 0x38900
+
+  - [0xC00000]

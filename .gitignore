@@ -1,0 +1,39 @@
+# ROMs originais e geradas (NUNCA subir para o Git!)
+*.z64
+*.n64
+*.v64
+*.rom
+baserom.*
+
+# Arquivos gerados pelo splat e pelo build
+build/
+asm/
+assets/
+expected/
+config/undefined_*_auto.txt
+.splat_cache
+*.ld
+*.map
+*.elf
+*.o
+*.d
+*.bin
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Ferramentas baixadas / compiladores locais
+tools/ido*
+tools/gcc*
+tools/binutils*
+tools/m2c/
+tools/asm-differ/
+
+# Editor / SO
+.vscode/
+.DS_Store
+Thumbs.db
+.splache
