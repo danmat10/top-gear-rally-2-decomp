@@ -14,6 +14,12 @@
 #define OS_MESG_NOBLOCK 0
 #define OS_MESG_BLOCK   1
 
+#define OS_MESG_PRI_NORMAL 0
+#define OS_MESG_PRI_HIGH   1
+
+#define OS_READ  0
+#define OS_WRITE 1
+
 #define OS_TV_PAL  0
 #define OS_TV_NTSC 1
 #define OS_TV_MPAL 2
@@ -52,16 +58,22 @@ OSMesgQueue *osScGetCmdQ(void *sc);
 OSMesgQueue *osScGetInterruptQ(void *sc);
 void osScAddClient(void *sc, void *client, OSMesgQueue *msgQ);
 
-/* Mensagens / Cache */
+/* Mensagens / Cache / Memória */
 s32 osRecvMesg(OSMesgQueue *mq, OSMesg *msg, s32 flag);
 s32 osSendMesg(OSMesgQueue *mq, OSMesg msg, s32 flag);
+s32 osJamMesg(OSMesgQueue *mq, OSMesg msg, s32 flag);
 void osCreateMesgQueue(OSMesgQueue *mq, OSMesg *msg, s32 count);
+void osInvalDCache(void *vaddr, s32 nbytes);
+void osWritebackDCache(void *vaddr, s32 nbytes);
 void osWritebackDCacheAll(void);
+void *memset(void *dst, s32 val, u32 size);
 
 /* PI (Cartucho / 64DD) */
 OSPiHandle *osCartRomInit(void);
 OSPiHandle *osDriveRomInit(void);
 void osCreatePiManager(OSPri pri, OSMesgQueue *cmdQ, OSMesg *cmdBuf, s32 cmdMsgCnt);
+s32 osEPiStartDma(OSPiHandle *pihandle, OSIoMesg *mb, s32 direction);
+OSMesgQueue *osPiGetCmdQueue(void);
 
 /* AI / DP / SP / VI (Áudio, RDP, RSP e Vídeo) */
 u32 osAiGetStatus(void);

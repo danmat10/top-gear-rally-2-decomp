@@ -51,14 +51,55 @@ segments:
     bss_size: 0x61520
     subsegments:
       - [0x4470, c, boot]          # Módulo de boot e inicialização (0x80003870..0x80004000)
-      - [0x4C00, asm, main_0]      # Código CPU MIPS entre boot e math_demo
+      - [0x4C00, asm, main_0]      # Código CPU MIPS entre boot e main_loader
+      - [0xACE0, c, main_loader]   # Carregador DMA/overlays + entrada do jogo (0x8000A0E0..0x8000A5B0)
       - [0xB1B0, c, math_utils]    # Utilitários matemáticos e vetores 3D (100% decompilado!)
       - [0xB5C0, asm, main_1]      # Restante do código CPU MIPS + libultra
       - [0x30E70, bin, main_data]
 
-  # 0x038900..0xC00000: Restante da ROM (vamos fatiar aos poucos depois do 1º OK!)
-  - name: rest_of_rom
-    type: bin
+  # 0x038900..0x04CC90: Overlay 1 — Menu / Front-End (carregado em VRAM 0x80099220)
+  # .text: 0x038900..0x049A50 (VRAM 0x80099220..0x800AA370)
+  # .data/.rodata: 0x049A50..0x04CC90 | BSS: 0x800AD5B0..0x800AE210 (0xC60 bytes)
+  - name: ovl_menu
+    type: code
     start: 0x38900
+    vram: 0x80099220
+    bss_size: 0xC60
+    exclusive_ram_id: overlay
+    subsegments:
+      - [0x38900, asm, ovl_menu_0]
+      - [0x3E4B0, c, ovl_menu/script_stack]   # Pilha tipada da VM de script (9 funções - 100%!)
+      - [0x3E7D0, asm, ovl_menu_1]
+      - [0x3F380, c, ovl_menu/script_reader]  # Leitor de bytecode e init/destroy da VM (5 funções - 100%!)
+      - [0x3F5D0, asm, ovl_menu_2]
+      - [0x40F50, c, ovl_menu/script_call]    # Chamada e retorno de funções da VM (4 funções - 100%!)
+      - [0x411D0, asm, ovl_menu_3]
+      - [0x49A50, bin, ovl_menu_data]
+
+  # 0x04CC90..0x063120: Bloco/overlay intermediário (ainda não mapeado)
+  - name: ovl_unk_4CC90
+    type: bin
+    start: 0x4CC90
+
+  # 0x063120..0x0A0020: Overlay 2 — Corrida / Gameplay (VRAM 0x80099220, BSS até 0x800EB100)
+  # (.text: 0x063120..0x09E340, .data: 0x09E340..0x0A0020 — pronto para virar `code`!)
+  - name: ovl_race
+    type: bin
+    start: 0x63120
+
+  # 0x0A0020..0x0AC380: Outro bloco/overlay (ainda não mapeado)
+  - name: ovl_unk_A0020
+    type: bin
+    start: 0xA0020
+
+  # 0x0AC380..0x0ACC70: Tabela de diretório do sistema de arquivos (UFS)
+  - name: ufs_table
+    type: bin
+    start: 0xAC380
+
+  # 0x0ACC70..0xC00000: Assets do jogo (arquivos comprimidos RNC, áudio, pistas, carros)
+  - name: ufs_assets
+    type: bin
+    start: 0xACC70
 
   - [0xC00000]

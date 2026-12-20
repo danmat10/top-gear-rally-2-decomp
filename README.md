@@ -19,17 +19,33 @@ Projeto de estudo de engenharia reversa e *matching decompilation* de Nintendo 6
 
 ---
 
+## Arquitetura descoberta na ROM
+
+| Segmento | Endereço ROM | VRAM | Descrição |
+| --- | --- | --- | --- |
+| `main` | `0x004470–0x038900` | `0x80003870` | Engine fixa na RAM (`boot`, loader, matemática, `libultra` e dados) |
+| `ovl_menu` | `0x038900–0x04CC90` | `0x80099220` | Overlay 1 — Menu / Front-End e VM de scripts (`.osi`) |
+| `ovl_race` | `0x063120–0x0A0020` | `0x80099220` | Overlay 2 — Corrida / Gameplay (compartilha VRAM com `ovl_menu`) |
+| `ufs_table` | `0x0AC380–0x0ACC70` | — | Tabela de diretório do sistema de arquivos (UFS) |
+| `ufs_assets` | `0x0ACC70–0xC00000` | — | Assets comprimidos (RNC), bancos de áudio, pistas e carros |
+
+---
+
 ## Progresso atual
 
-O progresso em decomps de N64 é medido em **bytes de código (`.text`) decompilados em C** (desconsiderando assets comprimidos e `libultra`):
+O progresso em decomps de N64 é medido em **bytes de código (`.text`) decompilados em C** (desconsiderando assets comprimidos):
 
-| Módulo | Endereço ROM | Funções | Tamanho | Status |
-| --- | --- | --- | --- | --- |
-| `src/boot.c` | `0x04470–0x04C00` | 14 / 14 | 1.936 B (`0x790`) | 100% matching |
-| `src/math_utils.c` | `0x0B1B0–0x0B5C0` | 14 / 14 | 1.040 B (`0x410`) | 100% matching |
-| **Total em C** | — | **28 funções** | **2.976 B (`0xBA0`)** | **1,63%** do seg. `main` (182 KB) / **~0,42%** do código total (~700 KB) |
+| Módulo | Segmento | Endereço ROM | Funções | Tamanho | Status |
+| --- | --- | --- | --- | --- | --- |
+| `src/boot.c` | `main` | `0x04470–0x04C00` | 14 / 14 | 1.936 B (`0x790`) | 100% matching |
+| `src/main_loader.c` | `main` | `0x0ACE0–0x0B1B0` | 5 / 5 | 1.232 B (`0x4D0`) | 100% matching |
+| `src/math_utils.c` | `main` | `0x0B1B0–0x0B5C0` | 14 / 14 | 1.040 B (`0x410`) | 100% matching |
+| `src/ovl_menu/script_stack.c` | `ovl_menu` | `0x3E4B0–0x3E7D0` | 9 / 9 | 800 B (`0x320`) | 100% matching |
+| `src/ovl_menu/script_reader.c` | `ovl_menu` | `0x3F380–0x3F5D0` | 5 / 5 | 592 B (`0x250`) | 100% matching |
+| `src/ovl_menu/script_call.c` | `ovl_menu` | `0x40F50–0x411D0` | 4 / 4 | 640 B (`0x280`) | 100% matching |
+| **Total em C** | — | — | **51 funções** | **6.240 B (`0x1860`)** | **2,30%** de `main` · **2,90%** de `ovl_menu` · **~0,87%** do código total (~700 KB) |
 
-Símbolos da `libultra 2.0I` mapeados em `config/symbol_addrs.txt`: **35 símbolos** (OS, Threads, Scheduler, Cache/TLB, PI/SI, AI/DP/SP/VI e `sqrtf`).
+Símbolos da `libultra 2.0I` mapeados em `config/symbol_addrs.txt`: **39 símbolos** (OS, Threads, Scheduler, Cache/TLB, PI/SI/DMA, AI/DP/SP/VI, `memset`, `bzero` e `sqrtf`).
 
 ---
 
@@ -39,15 +55,22 @@ Símbolos da `libultra 2.0I` mapeados em `config/symbol_addrs.txt`: **35 símbol
 Top Gear Rally 2/
 ├── config/
 │   ├── splat.us.yaml       # Mapa da ROM para o splat
-│   └── symbol_addrs.txt    # Símbolos nomeados (jogo + libultra)
+│   ├── symbol_addrs.txt    # Símbolos nomeados (jogo + libultra)
+│   └── aliases.ld          # Aliases de fronteira de overlays para o linker
 ├── include/
-│   ├── types.h             # Tipos básicos (s8..u64, f32, f64)
-│   ├── ultra64.h           # Constantes, tipos e protótipos da libultra
+│   ├── types.h             # Tipos básicos (s8..u64, f32, f64) e structs N64
+│   ├── ultra64.h           # Constantes e protótipos da libultra
+│   ├── script_vm.h         # Struct ScriptStack e protótipos da VM (.osi)
 │   ├── include_asm.h       # Macro INCLUDE_ASM para decompilação incremental
 │   └── macro.inc           # Macros de assembly (glabel, jlabel, etc.)
 ├── src/
 │   ├── boot.c              # Boot, threads, VI/Scheduler, framebuffers e áudio
-│   └── math_utils.c        # Utilitários matemáticos e vetores 3D
+│   ├── main_loader.c       # Alocador com cache/eviction, DMA e troca de overlays
+│   ├── math_utils.c        # Utilitários matemáticos e vetores 3D
+│   └── ovl_menu/
+│       ├── script_stack.c  # Pilha tipada da VM de scripts (.osi)
+│       ├── script_reader.c # Leitor de bytecode e create/destroy da VM
+│       └── script_call.c   # Opcodes CALL, RETURN, JZ e JUMP da VM
 ├── tools/
 │   └── inspect_rom.py      # Script de reconhecimento inicial da ROM
 ├── diff_settings.py        # Configuração do asm-differ

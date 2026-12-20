@@ -30,7 +30,8 @@ LDFLAGS     := -T $(LD_SCRIPT) \
                -T config/undefined_funcs_auto.txt \
                -T config/undefined_syms_auto.txt \
                -Map $(MAP) \
-               --no-check-sections
+               --no-check-sections \
+			   -T config/aliases.ld
 
 C_FILES     := $(shell find src -type f -name '*.c' 2>/dev/null)
 # Ignora asm/nonmatchings (eles são incluídos dentro dos .c via INCLUDE_ASM)

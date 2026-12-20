@@ -23,6 +23,16 @@ typedef struct OSMesgQueue_s OSMesgQueue;
 typedef struct OSPiHandle_s OSPiHandle;
 typedef struct OSSched_s OSSched;
 
+struct OSMesgQueue_s
+{
+    OSThread *mtqueue;
+    OSThread *fullqueue;
+    s32 validCount;
+    s32 first;
+    s32 msgCount;
+    OSMesg *msg;
+};
+
 /* === VI (Vídeo) === */
 typedef struct
 {
@@ -98,5 +108,23 @@ typedef struct
     u64 *ucode;      /* 0x08 */
     u64 *ucode_data; /* 0x0C */
 } UnkAudioArg;
+
+/* === PI / DMA === */
+typedef struct
+{
+    u16 type;              /* 0x00 */
+    u8 pri;                /* 0x02 */
+    u8 status;             /* 0x03 */
+    OSMesgQueue *retQueue; /* 0x04 */
+} OSIoMesgHdr;             /* 0x08 bytes */
+
+typedef struct
+{
+    OSIoMesgHdr hdr;      /* 0x00 */
+    void *dramAddr;       /* 0x08 */
+    u32 devAddr;          /* 0x0C */
+    u32 size;             /* 0x10 */
+    OSPiHandle *piHandle; /* 0x14 */
+} OSIoMesg;               /* 0x18 bytes */
 
 #endif /* TYPES_H */

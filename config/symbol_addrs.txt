@@ -28,10 +28,12 @@ __assert               = 0x80023D90; // type:func
 __osGetSR              = 0x80026B60; // type:func
 __osSetFpcCsr          = 0x80026B70; // type:func
 __osSetSR              = 0x80026B80; // type:func
+osJamMesg              = 0x80026BF0; // type:func
 
 // Cache / TLB / Memória
 osInvalDCache          = 0x8001FC80; // type:func
 bzero                  = 0x800208E0; // type:func
+memset                 = 0x800224A0; // type:func
 osInvalICache          = 0x800233D0; // type:func
 osUnmapTLBAll          = 0x80023620; // type:func
 osWritebackDCache      = 0x80023670; // type:func
@@ -42,8 +44,10 @@ __osMapTLBRdb          = 0x80026B90; // type:func
 __osSiRawReadIo        = 0x80020850; // type:func
 __osPiRawReadIo        = 0x80025260; // type:func
 osCreatePiManager      = 0x80025300; // type:func
+osEPiStartDma          = 0x80025660; // type:func
 osCartRomInit          = 0x80025700; // type:func
 osDriveRomInit         = 0x800258E0; // type:func
+osPiGetCmdQueue        = 0x8002A330; // type:func
 
 // AI / DP / SP / VI (Áudio, RDP, RSP e Vídeo)
 __osAiDeviceBusy       = 0x80024590; // type:func
