@@ -39,7 +39,7 @@ S_FILES     := $(shell find asm -path asm/nonmatchings -prune -o -type f -name '
 BIN_FILES   := $(shell find assets -type f -name '*.bin' 2>/dev/null)
 O_FILES     := $(C_FILES:%=$(BUILD_DIR)/%.o) $(S_FILES:%=$(BUILD_DIR)/%.o) $(BIN_FILES:%=$(BUILD_DIR)/%.o)
 
-.PHONY: all split check expected clean distclean
+.PHONY: all split check expected m2c objdiff objdiff-wsl progress clean distclean
 
 all: check
 
@@ -92,8 +92,33 @@ $(BUILD_DIR)/%.bin.o: %.bin
 	@mkdir -p $(dir $@)
 	printf '.section .data\n.incbin "$<"\n' | $(AS) $(ASFLAGS) -o $@ -
 
+# Roda m2c local com contexto automático:
+#   make m2c FUNC=func_800A13B0
+#   make m2c MODULE=ovl_menu/script_ops
+m2c:
+	@if [ -n "$(FUNC)" ]; then \
+		$(PYTHON) tools/m2c_helper.py --func "$(FUNC)"; \
+	elif [ -n "$(MODULE)" ]; then \
+		$(PYTHON) tools/m2c_helper.py --module "$(MODULE)"; \
+	else \
+		echo "Uso: make m2c FUNC=func_800A13B0   OU   make m2c MODULE=ovl_menu/script_ops"; \
+	fi
+
+# Gera objdiff.json (Linux/WSL ou Windows chamando `wsl make`)
+objdiff:
+	$(PYTHON) tools/gen_objdiff.py
+
+objdiff-wsl:
+	$(PYTHON) tools/gen_objdiff.py --wsl
+
+# Mostra o progresso de decompilação por módulo e total
+progress:
+	$(PYTHON) tools/progress.py
+
 clean:
 	rm -rf $(BUILD_DIR)
 
 distclean: clean
 	rm -rf asm assets config/undefined_funcs_auto.txt config/undefined_syms_auto.txt
+
+build/src/ovl_menu/libc_conv.c.o: CFLAGS := -G 0 -O1 -mips3 -mgp32 -mfp32 -Iinclude

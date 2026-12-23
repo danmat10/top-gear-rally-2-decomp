@@ -17,7 +17,7 @@ options:
   undefined_funcs_auto_path: config/undefined_funcs_auto.txt
   undefined_syms_auto_path: config/undefined_syms_auto.txt
   section_order: [".text", ".data", ".rodata", ".bss"]
-  auto_link_sections: [".data", ".rodata", ".bss"]
+  auto_link_sections: [".data", ".bss"]
   o_as_suffix: False
   use_legacy_include_asm: False
   disasm_unknown: True
@@ -65,16 +65,40 @@ segments:
     start: 0x38900
     vram: 0x80099220
     bss_size: 0xC60
+    subalign: 8
     exclusive_ram_id: overlay
     subsegments:
       - [0x38900, asm, ovl_menu_0]
       - [0x3E4B0, c, ovl_menu/script_stack]   # Pilha tipada da VM de script (9 funções - 100%!)
-      - [0x3E7D0, asm, ovl_menu_1]
+      - [0x3E7D0, c, ovl_menu/script_types]   # Tipos, addRef/decRef e cast da VM (13 funções)
       - [0x3F380, c, ovl_menu/script_reader]  # Leitor de bytecode e init/destroy da VM (5 funções - 100%!)
-      - [0x3F5D0, asm, ovl_menu_2]
+      - [0x3F5D0, c, ovl_menu/script_strings] # Tabelas/strings/recursos da VM (8 funções)
+      - [0x3FC10, c, ovl_menu/script_misc]    # 2 funções minúsculas da VM (8 instruções)
+      - [0x3FC30, c, ovl_menu/script_expr]    # Expressões/opcodes da VM (8 funções)
+      - [0x405E0, c, ovl_menu/script_ops]     # Operadores de variáveis e pilha da VM (20 funções - 100%!)
       - [0x40F50, c, ovl_menu/script_call]    # Chamada e retorno de funções da VM (4 funções - 100%!)
-      - [0x411D0, asm, ovl_menu_3]
-      - [0x49A50, bin, ovl_menu_data]
+      - [0x411D0, c, ovl_menu/script_binops]  # Opcodes binários e strings da VM (18 funções)
+      - [0x42ED0, c, ovl_menu/script_native]  # Chamadas nativas CALL_NATIVE da VM (3 funções)
+      - [0x43640, c, ovl_menu/script_array]   # Opcodes de Array da VM (7 funções - 100%!)
+      - [0x43E60, c, ovl_menu/script_arith]   # Opcodes de cor + módulo Controller (29 funções - 100%!)
+      - [0x454C0, c, ovl_menu/bind_text]      # Módulo nativo "Text" (15 funções)
+      - [0x45B70, c, ovl_menu/bind_ui]        # Módulo nativo de UI/Imagens (15 funções)
+      - [0x46D60, c, ovl_menu/bind_fred]      # Módulo nativo "FredObject" 3D (12 funções)
+      - [0x47C80, c, ovl_menu/script_runtime] # Runtime central da VM + vm_register_func (34 funções)
+      - [0x49080, asm, ovl_menu_4]
+      - [0x491C0, c, ovl_menu/libc_conv]      # Conversões pow/atoi/atol/itoa -O1 (4 funções - 100%!)
+      - [0x49440, asm, ovl_menu_5]
+      - [0x49A50, bin, ovl_menu_data_0]
+      - [0x4C180, .rodata, ovl_menu/script_types]
+      - [0x4C1C8, .rodata, ovl_menu/script_native]
+      - [0x4C1E0, .rodata, ovl_menu/script_arith]
+      - [0x4C2F0, .rodata, ovl_menu/bind_text]
+      - [0x4C410, .rodata, ovl_menu/bind_ui]
+      - [0x4C4B8, .rodata, ovl_menu/bind_fred]
+      # - [0x4C670, rodatabin, ovl_menu_rodata_1c]
+      - [0x4C670, .rodata, ovl_menu/script_runtime]
+      - [0x4CBF0, .rodata, ovl_menu/libc_conv]
+      - [0x4CC10, rodata, ovl_menu_rodata_2]
 
   # 0x04CC90..0x063120: Bloco/overlay intermediário (ainda não mapeado)
   - name: ovl_unk_4CC90

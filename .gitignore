@@ -31,9 +31,12 @@ tools/gcc*
 tools/binutils*
 tools/m2c/
 tools/asm-differ/
+tools/objdiff*
+*.exe
 
 # Editor / SO
 .vscode/
 .DS_Store
 Thumbs.db
 .splache
+.tmp/

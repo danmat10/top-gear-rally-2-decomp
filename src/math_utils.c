@@ -7,7 +7,7 @@
 /* ----------------------------------------------------------------------------
  * 0x8000A5B0 - Copia 16 floats (uma matriz 4x4) de src para dst
  * ---------------------------------------------------------------------------- */
-void func_8000A5B0(f32 *dst, f32 *src)
+void mat4_copy(f32 *dst, f32 *src)
 {
     s32 i;
 
@@ -20,7 +20,7 @@ void func_8000A5B0(f32 *dst, f32 *src)
 /* ----------------------------------------------------------------------------
  * 0x8000A5D8 - Clamp: limita value ao intervalo [min, max]
  * ---------------------------------------------------------------------------- */
-f32 func_8000A5D8(f32 value, f32 min, f32 max)
+f32 math_clampf(f32 value, f32 min, f32 max)
 {
     f32 result = value;
 
@@ -39,7 +39,7 @@ f32 func_8000A5D8(f32 value, f32 min, f32 max)
  * 0x8000A610 - Se value estiver dentro de [min, max], empurra para a borda
  *              mais próxima (min se abaixo do ponto médio, senão max)
  * ---------------------------------------------------------------------------- */
-f32 func_8000A610(f32 value, f32 min, f32 max)
+f32 math_snap_edgef(f32 value, f32 min, f32 max)
 {
     s32 belowMin;
     s32 aboveMax;
@@ -73,7 +73,7 @@ f32 func_8000A610(f32 value, f32 min, f32 max)
  * 0x8000A684 - Wrap-around (módulo contínuo) de value para o intervalo [min, max]
  *              (muito usado para manter ângulos dentro de [0, 360] ou [-PI, PI])
  * ---------------------------------------------------------------------------- */
-f32 func_8000A684(f32 value, f32 min, f32 max)
+f32 math_wrapf(f32 value, f32 min, f32 max)
 {
     f32 normalized;
     f32 range;
@@ -106,7 +106,7 @@ f32 func_8000A684(f32 value, f32 min, f32 max)
 /* ----------------------------------------------------------------------------
  * 0x8000A70C - Retorna o maior valor entre a e b (maxf)
  * ---------------------------------------------------------------------------- */
-f32 func_8000A70C(f32 a, f32 b)
+f32 math_maxf(f32 a, f32 b)
 {
     return (a < b) ? b : a;
 }
@@ -114,7 +114,7 @@ f32 func_8000A70C(f32 a, f32 b)
 /* ----------------------------------------------------------------------------
  * 0x8000A72C - Retorna o menor valor entre a e b (minf)
  * ---------------------------------------------------------------------------- */
-f32 func_8000A72C(f32 a, f32 b)
+f32 math_minf(f32 a, f32 b)
 {
     return (b < a) ? b : a;
 }
@@ -122,7 +122,7 @@ f32 func_8000A72C(f32 a, f32 b)
 /* ----------------------------------------------------------------------------
  * 0x8000A74C - Retorna o valor absoluto de value (fabsf)
  * ---------------------------------------------------------------------------- */
-f32 func_8000A74C(f32 value)
+f32 math_absf(f32 value)
 {
     f32 result;
 
@@ -137,7 +137,7 @@ f32 func_8000A74C(f32 value)
 /* ----------------------------------------------------------------------------
  * 0x8000A770 - Sinal: retorna 1.0f se value >= 0.0f, ou -1.0f caso contrário
  * ---------------------------------------------------------------------------- */
-f32 func_8000A770(f32 value)
+f32 math_signf(f32 value)
 {
     f32 sign;
 
@@ -152,7 +152,7 @@ f32 func_8000A770(f32 value)
 /* ----------------------------------------------------------------------------
  * 0x8000A79C - Normaliza o vetor 3D vec (se for (0,0,0), define vec = (0,0,1))
  * ---------------------------------------------------------------------------- */
-void func_8000A79C(f32 *vec)
+void vec3_normalize(f32 *vec)
 {
     f32 len;
 
@@ -180,7 +180,7 @@ void func_8000A79C(f32 *vec)
 /* ----------------------------------------------------------------------------
  * 0x8000A8B4 - Retorna 1 se o vetor 3D vec for nulo (0, 0, 0), senão 0
  * ---------------------------------------------------------------------------- */
-s32 func_8000A8B4(f32 *vec)
+s32 vec3_is_zero(f32 *vec)
 {
     if (vec[0] == 0.0f && vec[1] == 0.0f && vec[2] == 0.0f)
     {
@@ -192,7 +192,7 @@ s32 func_8000A8B4(f32 *vec)
 /* ----------------------------------------------------------------------------
  * 0x8000A900 - Multiplica os 3 componentes do vetor 3D vec por 100.0f
  * ---------------------------------------------------------------------------- */
-void func_8000A900(f32 *vec)
+void vec3_scale_100(f32 *vec)
 {
     vec[0] *= 100.0f;
     vec[1] *= 100.0f;
@@ -202,7 +202,7 @@ void func_8000A900(f32 *vec)
 /* ----------------------------------------------------------------------------
  * 0x8000A934 - Retorna 1 se value estiver no intervalo fechado [min, max]
  * ---------------------------------------------------------------------------- */
-s32 func_8000A934(f32 value, f32 min, f32 max)
+s32 math_in_rangef(f32 value, f32 min, f32 max)
 {
     s32 aboveMin;
     s32 belowMax;
@@ -223,7 +223,7 @@ s32 func_8000A934(f32 value, f32 min, f32 max)
 /* ----------------------------------------------------------------------------
  * 0x8000A96C - Inicializa um vetor 3D de inteiros (x, y, z) em dst
  * ---------------------------------------------------------------------------- */
-void func_8000A96C(s32 *dst, s32 x, s32 y, s32 z)
+void vec3i_set(s32 *dst, s32 x, s32 y, s32 z)
 {
     dst[0] = x;
     dst[1] = y;
@@ -233,7 +233,7 @@ void func_8000A96C(s32 *dst, s32 x, s32 y, s32 z)
 /* ----------------------------------------------------------------------------
  * 0x8000A97C - Retorna 1 se value estiver dentro de [center - tolerance, center + tolerance]
  * ---------------------------------------------------------------------------- */
-s32 func_8000A97C(f32 value, f32 center, f32 tolerance)
+s32 math_in_tolerancef(f32 value, f32 center, f32 tolerance)
 {
     s32 inRange;
 

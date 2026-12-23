@@ -1,0 +1,196 @@
+{
+  "$schema": "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json",
+  "min_version": "2.0.0",
+  "custom_make": "wsl",
+  "custom_args": [
+    "make"
+  ],
+  "build_target": false,
+  "build_base": true,
+  "watch_patterns": [
+    "src/**/*.c",
+    "include/**/*.h"
+  ],
+  "units": [
+    {
+      "name": "boot",
+      "target_path": "expected/build/src/boot.c.o",
+      "base_path": "build/src/boot.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/boot.c"
+      }
+    },
+    {
+      "name": "main_loader",
+      "target_path": "expected/build/src/main_loader.c.o",
+      "base_path": "build/src/main_loader.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/main_loader.c"
+      }
+    },
+    {
+      "name": "math_utils",
+      "target_path": "expected/build/src/math_utils.c.o",
+      "base_path": "build/src/math_utils.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/math_utils.c"
+      }
+    },
+    {
+      "name": "ovl_menu/bind_fred",
+      "target_path": "expected/build/src/ovl_menu/bind_fred.c.o",
+      "base_path": "build/src/ovl_menu/bind_fred.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/bind_fred.c"
+      }
+    },
+    {
+      "name": "ovl_menu/bind_text",
+      "target_path": "expected/build/src/ovl_menu/bind_text.c.o",
+      "base_path": "build/src/ovl_menu/bind_text.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/bind_text.c"
+      }
+    },
+    {
+      "name": "ovl_menu/bind_ui",
+      "target_path": "expected/build/src/ovl_menu/bind_ui.c.o",
+      "base_path": "build/src/ovl_menu/bind_ui.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/bind_ui.c"
+      }
+    },
+    {
+      "name": "ovl_menu/libc_conv",
+      "target_path": "expected/build/src/ovl_menu/libc_conv.c.o",
+      "base_path": "build/src/ovl_menu/libc_conv.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/libc_conv.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_arith",
+      "target_path": "expected/build/src/ovl_menu/script_arith.c.o",
+      "base_path": "build/src/ovl_menu/script_arith.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_arith.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_array",
+      "target_path": "expected/build/src/ovl_menu/script_array.c.o",
+      "base_path": "build/src/ovl_menu/script_array.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_array.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_binops",
+      "target_path": "expected/build/src/ovl_menu/script_binops.c.o",
+      "base_path": "build/src/ovl_menu/script_binops.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_binops.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_call",
+      "target_path": "expected/build/src/ovl_menu/script_call.c.o",
+      "base_path": "build/src/ovl_menu/script_call.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_call.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_expr",
+      "target_path": "expected/build/src/ovl_menu/script_expr.c.o",
+      "base_path": "build/src/ovl_menu/script_expr.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_expr.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_misc",
+      "target_path": "expected/build/src/ovl_menu/script_misc.c.o",
+      "base_path": "build/src/ovl_menu/script_misc.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_misc.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_native",
+      "target_path": "expected/build/src/ovl_menu/script_native.c.o",
+      "base_path": "build/src/ovl_menu/script_native.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_native.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_ops",
+      "target_path": "expected/build/src/ovl_menu/script_ops.c.o",
+      "base_path": "build/src/ovl_menu/script_ops.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_ops.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_reader",
+      "target_path": "expected/build/src/ovl_menu/script_reader.c.o",
+      "base_path": "build/src/ovl_menu/script_reader.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_reader.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_runtime",
+      "target_path": "expected/build/src/ovl_menu/script_runtime.c.o",
+      "base_path": "build/src/ovl_menu/script_runtime.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_runtime.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_stack",
+      "target_path": "expected/build/src/ovl_menu/script_stack.c.o",
+      "base_path": "build/src/ovl_menu/script_stack.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_stack.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_strings",
+      "target_path": "expected/build/src/ovl_menu/script_strings.c.o",
+      "base_path": "build/src/ovl_menu/script_strings.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_strings.c"
+      }
+    },
+    {
+      "name": "ovl_menu/script_types",
+      "target_path": "expected/build/src/ovl_menu/script_types.c.o",
+      "base_path": "build/src/ovl_menu/script_types.c.o",
+      "metadata": {
+        "complete": true,
+        "source_path": "src/ovl_menu/script_types.c"
+      }
+    }
+  ]
+}

@@ -85,10 +85,10 @@ typedef struct
 } UnkFileEntry;
 
 /* Protótipos internos e externos */
-void func_800038E4(void *arg);
-void func_80003E64(void *arg);
-void func_80003EC0(void);
-void func_8000A524(void);
+void idle_thread_entry(void *arg);
+void main_thread_entry(void *arg);
+void framebuffers_alloc(void);
+void game_main(void);
 void func_8000EA90(void);
 void func_8000EEA4(void *, s32 *, s32 *);
 void func_800106D4(s32, void *, UnkFileEntry **);
@@ -105,7 +105,7 @@ void boot(void)
 {
     osInitialize();
     osUnmapTLBAll();
-    osCreateThread(&D_80037D08, 1, func_800038E4, NULL, D_800380B8, 10);
+    osCreateThread(&D_80037D08, 1, idle_thread_entry, NULL, D_800380B8, 10);
     osStartThread(&D_80037D08);
 }
 
@@ -129,10 +129,10 @@ s32 func_800038DC(s32 arg0, s32 arg1)
  * 0x800038E4 - Thread idle (ID 1)
  * 1. Inicializa os drivers de Cartucho (PI) e 64DD e inicia o PI Manager.
  * 2. Inicializa o gerenciador de memória (heap) até o fim da RDRAM (4MB ou 8MB).
- * 3. Cria e inicia a thread principal do jogo (func_80003E64, ID 4, pri 8).
+ * 3. Cria e inicia a thread principal do jogo (main_thread_entry, ID 4, pri 8).
  * 4. Rebaixa a própria prioridade para OS_PRIORITY_IDLE (0) e entra no loop ocioso.
  * ---------------------------------------------------------------------------- */
-void func_800038E4(void *arg)
+void idle_thread_entry(void *arg)
 {
     void *heapStart;
 
@@ -151,7 +151,7 @@ void func_800038E4(void *arg)
     func_8000F0E8(1);
     func_800038DC(0, 0);
 
-    osCreateThread(&D_80075E68, 4, func_80003E64, arg, &D_80072510, 8);
+    osCreateThread(&D_80075E68, 4, main_thread_entry, arg, &D_80072510, 8);
     osStartThread(&D_80075E68);
     osSetThreadPri(NULL, OS_PRIORITY_IDLE);
     func_80010C30();
@@ -162,12 +162,12 @@ void func_800038E4(void *arg)
  * Seleciona modo NTSC ou MPAL conforme osTvType (trava se PAL na ROM USA),
  * inicia o Scheduler com retraceCount=1 e configura opções do VI.
  * ---------------------------------------------------------------------------- */
-void func_800039D4(void)
+void video_init(void)
 {
     D_800411F4 = NULL;
     D_8003B8F0 = NULL;
     D_8003B8EC[0] = NULL;
-    func_80003EC0();
+    framebuffers_alloc();
 
     if (osTvType == OS_TV_MPAL)
     {
@@ -192,7 +192,7 @@ void func_800039D4(void)
 /* ----------------------------------------------------------------------------
  * 0x80003AE0 - Cria fila de mensagens de VSync e registra cliente no Scheduler
  * ---------------------------------------------------------------------------- */
-void func_80003AE0(void)
+void vsync_client_init(void)
 {
     osCreateMesgQueue(&D_800432B8, &D_80041180, 3);
     osScAddClient(&D_80076210, &D_800432A4, &D_800432B8);
@@ -201,7 +201,7 @@ void func_80003AE0(void)
 /* ----------------------------------------------------------------------------
  * 0x80003B30 - Aguarda o próximo retrace (VSync) e descarta mensagens excedentes
  * ---------------------------------------------------------------------------- */
-void func_80003B30(void)
+void vsync_wait(void)
 {
     OSMesg msg;
 
@@ -220,7 +220,7 @@ void func_80003B30(void)
  * Monta a estrutura OSScTask com o microcode de boot + microcode de áudio,
  * envia para a fila do Scheduler e aguarda o término da execução no RSP.
  * ---------------------------------------------------------------------------- */
-void func_80003B94(UnkAudioArg *audioArg)
+void audio_submit_rsp_task(UnkAudioArg *audioArg)
 {
     OSScTask task;
 
@@ -262,7 +262,7 @@ void func_80003B94(UnkAudioArg *audioArg)
  * Carrega os bancos de som, configura taxa de 11025 Hz / 60 Hz e heap de áudio
  * (~183 KB em D_80043320) e inicia o driver/player de áudio.
  * ---------------------------------------------------------------------------- */
-void func_80003C98(void)
+void audio_init(void)
 {
     UnkAudioConfig audioCfg;
     s32 fileSize;
@@ -301,7 +301,7 @@ void func_80003C98(void)
 /* ----------------------------------------------------------------------------
  * 0x80003DF0 - Registra um 2º cliente (provavelmente gráficos) no Scheduler
  * ---------------------------------------------------------------------------- */
-void func_80003DF0(void)
+void gfx_client_init(void)
 {
     osCreateMesgQueue(&D_80043288, &D_8003EF90, 1);
     osScAddClient(&D_80076210, &D_80037D00, &D_80043288);
@@ -319,17 +319,17 @@ void func_80003E40(void)
 /* ----------------------------------------------------------------------------
  * 0x80003E64 - Thread principal do jogo (mainproc, ID 4)
  * Orquestra toda a inicialização: vídeo, filas, sistema de arquivos, áudio,
- * Scheduler e finalmente chama func_8000A524() (loop principal do jogo).
+ * Scheduler e finalmente chama game_main() (loop principal do jogo).
  * ---------------------------------------------------------------------------- */
-void func_80003E64(void *arg)
+void main_thread_entry(void *arg)
 {
-    func_800039D4();
+    video_init();
     osCreateMesgQueue(&D_8006FDF8, &D_800761A8, 1);
     func_8000EA90();
-    func_80003C98();
-    func_80003DF0();
+    audio_init();
+    gfx_client_init();
     func_80003E40();
-    func_8000A524();
+    game_main();
 }
 
 /* ----------------------------------------------------------------------------
@@ -337,19 +337,19 @@ void func_80003E64(void *arg)
  * Cada buffer tem 0x96000 bytes (640 * 480 * 2 = 614.400 bytes).
  * Libera buffers anteriores se existirem e trava em loop se faltar memória.
  * ---------------------------------------------------------------------------- */
-void func_80003EC0(void)
+void framebuffers_alloc(void)
 {
     if (D_8003B8EC[0] != NULL)
     {
-        func_8000F6F0(D_8003B8EC[0]);
+        heap_free(D_8003B8EC[0]);
     }
     if (D_8003B8F0 != NULL)
     {
-        func_8000F6F0(D_8003B8F0);
+        heap_free(D_8003B8F0);
     }
     if (D_800411F4 != NULL)
     {
-        func_8000F6F0(D_800411F4);
+        heap_free(D_800411F4);
     }
 
     D_80030D4C = 640;
@@ -386,7 +386,7 @@ void func_80003EC0(void)
 /* ----------------------------------------------------------------------------
  * 0x80003FDC - Wrapper simples que consulta o registrador de status de áudio (AI)
  * ---------------------------------------------------------------------------- */
-void func_80003FDC(void)
+void audio_get_status(void)
 {
     osAiGetStatus();
 }

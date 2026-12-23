@@ -11,9 +11,9 @@
 
 /* ----------------------------------------------------------------------------
  * 0x8009EDD0 - Pop: remove (type, value) do topo da pilha.
- * Se release != 0, chama func_8009F3B4 para liberar o valor desempilhado.
+ * Se release != 0, chama vm_val_release para liberar o valor desempilhado.
  * ---------------------------------------------------------------------------- */
-s32 func_8009EDD0(ScriptStack *stack, u8 *outType, s32 *outValue, s32 release)
+s32 vm_stack_pop(ScriptStack *stack, u8 *outType, s32 *outValue, s32 release)
 {
     stack->valueTop--;
     stack->typeTop--;
@@ -22,7 +22,7 @@ s32 func_8009EDD0(ScriptStack *stack, u8 *outType, s32 *outValue, s32 release)
 
     if (release != 0)
     {
-        return func_8009F3B4(stack, *outType, *outValue);
+        return vm_val_release(stack, *outType, *outValue);
     }
     return 0;
 }
@@ -31,7 +31,7 @@ s32 func_8009EDD0(ScriptStack *stack, u8 *outType, s32 *outValue, s32 release)
  * 0x8009EE2C - Insert: insere (type, value) a `depth` posições abaixo do topo,
  * deslocando os elementos acima 1 posição para cima.
  * ---------------------------------------------------------------------------- */
-s32 func_8009EE2C(ScriptStack *stack, u8 type, s32 value, s32 depth)
+s32 vm_stack_insert(ScriptStack *stack, u8 type, s32 value, s32 depth)
 {
     s32 i = depth;
     s32 *valPtr = stack->valueTop;
@@ -55,7 +55,7 @@ s32 func_8009EE2C(ScriptStack *stack, u8 type, s32 value, s32 depth)
 /* ----------------------------------------------------------------------------
  * 0x8009EE90 - Push: empilha (type, value) no topo da pilha.
  * ---------------------------------------------------------------------------- */
-s32 func_8009EE90(ScriptStack *stack, u8 type, s32 value)
+s32 vm_stack_push(ScriptStack *stack, u8 type, s32 value)
 {
     *stack->valueTop = value;
     *stack->typeTop = type;
@@ -66,13 +66,13 @@ s32 func_8009EE90(ScriptStack *stack, u8 type, s32 value)
 
 /* ----------------------------------------------------------------------------
  * 0x8009EEC0 - SetLocal: grava (type, value) na variável local `index` do
- * frame atual, liberando primeiro o valor antigo via func_8009F3B4.
+ * frame atual, liberando primeiro o valor antigo via vm_val_release.
  * ---------------------------------------------------------------------------- */
-s32 func_8009EEC0(ScriptStack *stack, u8 type, s32 value, u16 index)
+s32 vm_local_set_release(ScriptStack *stack, u8 type, s32 value, u16 index)
 {
     s32 ret;
 
-    ret = func_8009F3B4(stack, stack->frameTypes[index], stack->frameValues[index]);
+    ret = vm_val_release(stack, stack->frameTypes[index], stack->frameValues[index]);
     if (ret != 0)
     {
         return ret;
@@ -87,7 +87,7 @@ s32 func_8009EEC0(ScriptStack *stack, u8 type, s32 value, u16 index)
  * 0x8009EF50 - SetLocalRaw: grava (type, value) na variável local `index`
  * sem liberar o valor anterior.
  * ---------------------------------------------------------------------------- */
-s32 func_8009EF50(ScriptStack *stack, u8 type, s32 value, u16 index)
+s32 vm_local_set(ScriptStack *stack, u8 type, s32 value, u16 index)
 {
     stack->frameValues[index] = value;
     stack->frameTypes[index] = type;
@@ -96,13 +96,13 @@ s32 func_8009EF50(ScriptStack *stack, u8 type, s32 value, u16 index)
 
 /* ----------------------------------------------------------------------------
  * 0x8009EF78 - SetFromTop: sobrescreve o elemento a `offset` posições abaixo
- * do topo, liberando primeiro o valor antigo via func_8009F3B4.
+ * do topo, liberando primeiro o valor antigo via vm_val_release.
  * ---------------------------------------------------------------------------- */
-s32 func_8009EF78(ScriptStack *stack, u8 type, s32 value, u16 offset)
+s32 vm_stack_set_rel(ScriptStack *stack, u8 type, s32 value, u16 offset)
 {
     s32 ret;
 
-    ret = func_8009F3B4(stack, *(stack->typeTop - offset), *(stack->valueTop - offset));
+    ret = vm_val_release(stack, *(stack->typeTop - offset), *(stack->valueTop - offset));
     if (ret != 0)
     {
         return ret;
@@ -117,7 +117,7 @@ s32 func_8009EF78(ScriptStack *stack, u8 type, s32 value, u16 offset)
  * 0x8009F008 - PeekFromTop: lê (type, value) a `offset` posições abaixo do
  * topo sem remover da pilha.
  * ---------------------------------------------------------------------------- */
-s32 func_8009F008(ScriptStack *stack, u8 *outType, s32 *outValue, u16 offset)
+s32 vm_stack_peek(ScriptStack *stack, u8 *outType, s32 *outValue, u16 offset)
 {
     *outValue = *(stack->valueTop - offset);
     *outType = *(stack->typeTop - offset);
@@ -127,7 +127,7 @@ s32 func_8009F008(ScriptStack *stack, u8 *outType, s32 *outValue, u16 offset)
 /* ----------------------------------------------------------------------------
  * 0x8009F038 - GetLocal: lê a variável local `index` do frame atual.
  * ---------------------------------------------------------------------------- */
-s32 func_8009F038(ScriptStack *stack, u8 *outType, s32 *outValue, u16 index)
+s32 vm_local_get(ScriptStack *stack, u8 *outType, s32 *outValue, u16 index)
 {
     *outValue = *(index + stack->frameValues);
     *outType = *(stack->frameTypes + index);
@@ -139,7 +139,7 @@ s32 func_8009F038(ScriptStack *stack, u8 *outType, s32 *outValue, u16 index)
  * de call-frame (tag == 2) ou a base da pilha (tag == 0xFF) e posiciona
  * frameValues/frameTypes no primeiro slot local acima dele.
  * ---------------------------------------------------------------------------- */
-s32 func_8009F068(ScriptStack *stack)
+s32 vm_stack_pop_frame(ScriptStack *stack)
 {
     stack->frameValues = stack->valueTop - 1;
     stack->frameTypes = stack->typeTop - 1;
